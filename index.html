@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lezioni animate di Statistica</title>
+<meta name="claude:search" content="Dieci lezioni animate in italiano per il primo parziale di Statistica e analisi dati a Fisica: misura, istogrammi, probabilità, varianza, covarianza, stime, densità, gaussiana, propagazione dell'incertezza e una prova d'esame svolta. Si sfogliano passo per passo, come una presentazione, con grafici da trascinare e domande finali. Stile lavagna scura, simile alle animazioni di 3Blue1Brown.">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Statistica">
+<link rel="icon" href="motore/icona-192.png">
+<link rel="apple-touch-icon" href="motore/apple-touch-icon.png">
+<script>
+  /* Installazione sul telefono e uso senza rete: solo quando la pagina è su un sito, non aperta come file */
+  if (location.protocol.startsWith('http')) {
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+    if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => { });
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Grotesk:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="motore/stile.css">
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+      macros: {
+        dato: ['{\\color{##6DB1EE}{#1}}', 1], teoria: ['{\\color{##DBA535}{#1}}', 1], due: ['{\\color{##DD86CD}{#1}}', 1],
+        stima: ['{\\color{##35C39B}{#1}}', 1], errore: ['{\\color{##EE7A75}{#1}}', 1],
+        E: '\\mathcal{E}', var: '\\operatorname{var}', cov: '\\operatorname{cov}', Erf: '\\operatorname{Erf}', Nor: '\\mathcal{N}',
+        R: '\\mathbb{R}', unit: ['\\,\\mathrm{#1}', 1], gradi: '{^\\circ}'
+      }
+    },
+    svg: { fontCache: 'local', matchFontHeight: false },
+    options: { enableMenu: false },
+    startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => { document.body.classList.add('mj'); if (window.onMathReady) window.onMathReady(); }); } }
+  };
+  setTimeout(() => document.body && document.body.classList.add('mj'), 6000);
+</script>
+</head>
+<body>
+<div id="casa">
+  <div class="apertura">
+    <div>
+      <h1>Statistica per il primo parziale, lezione per lezione</h1>
+      <p>Dieci episodi animati che coprono i capitoli da 0 a 10 del riassunto e finiscono con una prova d’esame svolta. Nessuna formula cade dal cielo: prima si vede che cosa succede, poi si scrive.</p>
+      <p>Vai avanti tu, un passo alla volta, con <kbd>→</kbd> o <kbd>spazio</kbd>; con <kbd>←</kbd> torni indietro e l’animazione si riavvolge.</p>
+      <p><a class="btn primary" id="riprendi" href="#ep01" style="display:inline-block;text-decoration:none">Comincia dal primo episodio</a></p>
+      <p class="small" id="avviso" role="status"></p>
+    </div>
+    <canvas id="galton" aria-label="Animazione: palline che cadono tra i chiodi e formano una campana"></canvas>
+  </div>
+  <div class="invito"><div><h2>Esercitazioni</h2><p>Esercizi per ogni tipo di domanda, con numeri nuovi ogni volta, correzione e aiuti. Il sito sceglie il prossimo in base a quello che sbagli.</p></div>
+    <div class="bottoni"><a class="btn primary grande" href="#esercizi-allenati">Allenati</a><a class="btn" href="#esercizi">Tutti gli argomenti</a><a class="btn" href="#simulazione">Simula il parziale</a></div></div>
+  <h2>Gli episodi</h2>
+  <ol class="episodi" id="episodi"></ol>
+  <h2>Che cosa esce al parziale, e dove si impara</h2>
+  <div class="mappa">
+    <div><b>Propagazione delle incertezze</b><p>L’esercizio 1 di ogni prova: misure ripetute, derivate, correlazione. Episodi <a href="#ep09">9</a>, <a href="#ep05">5</a> e <a href="#ep06">6</a>.</p></div>
+    <div><b>Istogramma e gaussiana</b><p>Media, mediana, moda, curva sui dati, quartili, compatibilità. Episodi <a href="#ep08">8</a> e <a href="#ep02">2</a>.</p></div>
+    <div><b>Eventi in cascata</b><p>Alberi e probabilità condizionate. Episodio <a href="#ep03">3</a>.</p></div>
+    <div><b>Densità continua</b><p>Normalizzazione, media, varianza, probabilità con gli integrali. Episodio <a href="#ep07">7</a>.</p></div>
+  </div>
+</div>
+
+<main id="ese" hidden></main>
+
+<div id="app" hidden>
+  <header>
+    <div class="head-l">
+      <span class="sopra"><a href="#indice">Indice</a> · <span id="sopra"></span></span>
+      <h1 id="titolo"></h1>
+    </div>
+    <div class="head-r">
+      <select id="menu" aria-label="Vai alla slide"></select>
+      <button class="btn" id="fs" type="button">Schermo intero</button>
+    </div>
+  </header>
+  <main>
+    <div id="stage"><canvas id="cv" aria-label="Animazione della slide"></canvas><div id="strato" aria-hidden="true"></div></div>
+    <aside id="panel" aria-live="polite" tabindex="-1"></aside>
+  </main>
+  <footer>
+    <button class="btn" id="prev" type="button">← Indietro</button>
+    <div class="prog"><span class="count" id="count"></span><div class="dots" id="dots"></div><div class="bar"><i id="riemp"></i></div>
+      <span class="keys"><kbd>→</kbd> avanti · <kbd>←</kbd> indietro</span></div>
+    <button class="btn primary" id="next" type="button">Avanti →</button>
+  </footer>
+</div>
+<script src="motore/elenco.js"></script>
+<script src="motore/motore.js"></script>
+<script src="motore/indice.js"></script>
+<script src="motore/esercizi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+</body>
+</html>

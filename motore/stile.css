@@ -1,0 +1,156 @@
+/* Lezioni animate di Statistica. Tema unico scuro (lavagna), come le presentazioni di Geometria. */
+:root {
+  --bg: #0d1117; --stage: #0a0e14; --panel: #131a25; --line: #243042;
+  --ink: #e8e6e1; --muted: #98a2b1;
+  --dato: #4C9FEA; --teoria: #CC9317; --due: #D36BC0; --stima: #1BA881; --errore: #E8605A;
+  --f-ui: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --f-text: "Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+html, body { height: 100% }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--f-text) }
+[hidden] { display: none !important }
+a { color: var(--dato) }
+b { font-weight: 600 }
+
+/* ---------- lezione ---------- */
+#app { height: 100vh; height: 100dvh; max-width: 1640px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)) }
+#app header { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap }
+.head-l { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px }
+.sopra { font: 500 .82rem/1.2 var(--f-ui); color: var(--muted) }
+.sopra a { color: inherit; text-underline-offset: 3px }
+#app h1 { margin: 0; font: 600 clamp(1.1rem, 2.1vw, 1.55rem)/1.15 var(--f-ui); text-wrap: balance }
+.head-r { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+select, .btn { font: 500 .9rem var(--f-ui); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 9px }
+select { padding: .45em .6em; max-width: 15em }
+.btn { padding: .55em 1.05em; cursor: pointer }
+.btn:hover { border-color: #3a4c66 }
+.btn.primary { background: #1a2b40; border-color: #2e4d70 }
+.btn.sm { padding: .38em .75em; font-size: .84rem; border-radius: 7px }
+.btn:disabled { opacity: .4; cursor: default }
+:is(a, .btn, select, input, button):focus-visible { outline: 2px solid var(--dato); outline-offset: 2px }
+#app main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px }
+#stage { position: relative; min-height: 0; background: var(--stage); border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y }
+#strato { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+#strato > div { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1; will-change: transform, opacity }
+#strato mjx-container { margin: 0 !important }
+#panel { min-height: 0; overflow-y: auto; padding: 2px 8px 48px 2px; opacity: 0; transition: opacity .4s }
+body.mj #panel { opacity: 1 }
+#app footer { display: flex; align-items: center; gap: 12px }
+.prog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px }
+.count { font: 500 .82rem var(--f-ui); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap }
+.dots { display: flex; gap: 6px; flex-wrap: wrap }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background .3s }
+.dot.on { background: var(--dato) }
+.dot.now { background: var(--ink) }
+.bar { flex: 1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; min-width: 30px }
+.bar > i { display: block; height: 100%; width: 0; background: var(--dato); transition: width .4s }
+.keys { font: 400 .82rem var(--f-ui); color: var(--muted); white-space: nowrap }
+kbd { font: 500 .8em var(--f-ui); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: .05em .4em; background: var(--panel) }
+
+/* ---------- testo ---------- */
+.testo > * { margin: 0 0 .9em }
+.testo [data-s]:not(.on) { display: none }
+.testo .past { opacity: .72; transition: opacity .4s }
+.testo .past:hover { opacity: 1 }
+.testo .now { animation: sali .55s ease both }
+@keyframes sali { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.testo ul, .testo ol { padding-left: 1.25em }
+.testo li { margin: .3em 0 }
+.lead { font-size: 1.12em }
+.small { font-size: .88em; color: var(--muted) }
+.box { border: 1px solid; border-radius: 10px; padding: .75em .95em }
+.box > p { margin: .4em 0 }
+.box > :last-child { margin-bottom: 0 }
+.tag { display: block; font: 600 .84rem/1.25 var(--f-ui); margin-bottom: .45em }
+.def { background: color-mix(in srgb, var(--ink) 5%, transparent); border-color: #3b4b64 } .def .tag { color: var(--ink) }
+.spiega { background: color-mix(in srgb, var(--dato) 9%, transparent); border-color: color-mix(in srgb, var(--dato) 36%, transparent) } .spiega .tag { color: #86bff3 }
+.att { background: color-mix(in srgb, var(--errore) 9%, transparent); border-color: color-mix(in srgb, var(--errore) 40%, transparent) } .att .tag { color: #f0918c }
+.ricorda { background: color-mix(in srgb, var(--stima) 9%, transparent); border-color: color-mix(in srgb, var(--stima) 40%, transparent) } .ricorda .tag { color: #4fcaa6 }
+.esame { background: color-mix(in srgb, var(--teoria) 9%, transparent); border-color: color-mix(in srgb, var(--teoria) 42%, transparent) } .esame .tag { color: #e2b04a }
+.c-dato { color: #6db1ee } .c-teoria { color: #dba535 } .c-due { color: #dd86cd } .c-stima { color: #35c39b } .c-errore { color: #ee7a75 }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; margin: .55em 0 !important; padding: 2px 0 }
+table.dati { border-collapse: collapse; font: 500 .88rem var(--f-ui); font-variant-numeric: tabular-nums; margin: .5em 0 }
+table.dati :is(th, td) { padding: .3em .7em; border: 1px solid var(--line); text-align: center }
+table.dati th { color: var(--muted); font-weight: 600; background: var(--panel) }
+.scorri { overflow-x: auto }
+
+/* ---------- comandi nel testo ---------- */
+.cursori { display: grid; gap: 8px; font: 500 .92rem var(--f-ui) }
+.cursori label { display: grid; grid-template-columns: minmax(5.2em, auto) minmax(0, 1fr) minmax(3.6em, auto); gap: 10px; align-items: center }
+.cursori input[type=range] { width: 100%; min-height: 28px; accent-color: var(--dato) }
+.cursori output { font-variant-numeric: tabular-nums; text-align: right }
+.bottoni { display: flex; flex-wrap: wrap; gap: 7px; align-items: center }
+.uscita { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .6em .8em; overflow-x: auto }
+.uscita:empty { display: none }
+.domanda { border: 1px solid var(--line); border-radius: 10px; padding: .8em .95em; background: var(--panel) }
+.domanda > p { margin: 0 0 .6em }
+.domanda button { display: block; width: 100%; text-align: left; font: 400 1em/1.4 var(--f-text); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: .5em .8em; margin: .4em 0; cursor: pointer }
+.domanda button:hover { border-color: #4a607f }
+.domanda button.giusta { border-color: var(--stima); background: color-mix(in srgb, var(--stima) 16%, var(--bg)) }
+.domanda button.giusta::after { content: "  ✓ giusto"; font: 600 .84rem var(--f-ui); color: #4fcaa6 }
+.domanda button.sbagliata { border-color: var(--errore); background: color-mix(in srgb, var(--errore) 13%, var(--bg)) }
+.domanda button.sbagliata::after { content: "  ✗ riprova"; font: 600 .84rem var(--f-ui); color: #f0918c }
+
+/* ---------- indice ---------- */
+#casa { max-width: 1240px; margin: 0 auto; padding: 26px max(20px, env(safe-area-inset-right, 0px)) 64px max(20px, env(safe-area-inset-left, 0px)) }
+#casa .apertura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 34px; align-items: center }
+#casa h1 { font: 600 clamp(2rem, 4.4vw, 3.2rem)/1.05 var(--f-ui); margin: 0 0 .4em; text-wrap: balance }
+#casa h2 { font: 600 1.5rem/1.2 var(--f-ui); margin: 2.1em 0 .7em }
+#casa .apertura p { max-width: 34em }
+#galton { width: 100%; aspect-ratio: 1.12; display: block; background: var(--stage); border: 1px solid var(--line); border-radius: 14px }
+.episodi { list-style: none; margin: 0; padding: 0 }
+.episodi li { border-top: 1px solid var(--line) } .episodi li:last-child { border-bottom: 1px solid var(--line) }
+.episodi a { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) 9em; gap: 4px 18px; padding: 16px 6px; color: inherit; text-decoration: none; align-items: baseline }
+.episodi a:hover { background: var(--panel) }
+.episodi .num { font: 600 1.5rem/1 var(--f-ui); color: var(--dato); font-variant-numeric: tabular-nums }
+.episodi h3 { margin: 0; font: 600 1.18rem/1.25 var(--f-ui) }
+.episodi p { margin: .25em 0 0; color: #bcc3cd; max-width: 62ch }
+.episodi .lato { font: 500 .86rem/1.4 var(--f-ui); color: var(--muted); text-align: right }
+.episodi .fatto { color: #4fcaa6 }
+.barra { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 7px } .barra i { display: block; height: 100%; background: var(--stima) }
+.mappa { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 28px }
+.mappa div { border-top: 2px solid var(--teoria); padding: 12px 0 18px } .mappa b { font: 600 1.05rem/1.3 var(--f-ui) } .mappa p { margin: .3em 0 0; color: #bcc3cd }
+
+@media (max-width: 900px) {
+  body { font-size: 16px }
+  #app main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(230px, 46%) minmax(0, 1fr); gap: 10px }
+  .keys, #fs { display: none }
+  #app h1 { flex-basis: 100% }
+  .dots { display: none }
+  .head-r { flex-wrap: nowrap; width: 100% } .head-r .btn { padding: .5em .8em; white-space: nowrap } #menu { flex: 1; min-width: 0; max-width: none }
+  #casa .apertura { grid-template-columns: minmax(0, 1fr); gap: 18px }
+  .episodi a { grid-template-columns: 2em minmax(0, 1fr) } .episodi .lato { grid-column: 2; text-align: left }
+}
+@media (prefers-reduced-motion: reduce) { .testo .now { animation: none } }
+
+/* ---------- esercitazioni ---------- */
+#ese { max-width: 900px; margin: 0 auto; padding: 22px max(18px, env(safe-area-inset-right, 0px)) 90px max(18px, env(safe-area-inset-left, 0px)) }
+#ese h1 { font: 600 clamp(1.5rem, 3.6vw, 2.2rem)/1.12 var(--f-ui); margin: .3em 0 .6em; text-wrap: balance }
+#ese h2 { font: 600 1.3rem/1.2 var(--f-ui); margin: 1.8em 0 .6em }
+#ese a.btn, #casa a.btn { text-decoration: none; display: inline-block }
+.btn.grande { padding: .7em 1.5em; font-size: 1.02rem; background: #1f5f9e; border-color: #3a83c9 } .btn.grande:hover { background: #2870b6 }
+.alto { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 30px; align-items: center }
+.tot { display: grid; gap: 4px; font: 500 .92rem var(--f-ui) } .tot strong { font: 600 3rem/1 var(--f-ui); color: #4fcaa6 }
+.corti a { padding: 12px 6px } .gradi { display: flex; gap: 4px; align-self: center } .gradi i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted) } .gradi i.si { background: var(--stima); border-color: var(--stima) }
+.esercizio .consegna { font-size: 1.05em } .consegna p { margin: .5em 0 }
+.quesito { border-top: 1px solid var(--line); padding: 16px 0 10px; margin-top: 16px }
+.risposta { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: .7em 0; font: 500 1rem var(--f-ui) }
+.risposta input { font: 500 1.05rem var(--f-ui); background: var(--panel); color: var(--ink); border: 1px solid #3b4b64; border-radius: 8px; padding: .5em .7em; min-width: 0; max-width: 100% }
+.risposta select { font-size: 1rem }
+.opz { display: block; width: 100%; text-align: left; font: 400 1.02rem/1.45 var(--f-text); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: .65em .9em; cursor: pointer }
+.opz:not(:disabled):hover { border-color: #4a607f } .opz.scelta { border-color: var(--dato); background: color-mix(in srgb, var(--dato) 16%, var(--bg)) }
+.opz.giusta { border-color: var(--stima); background: color-mix(in srgb, var(--stima) 18%, var(--bg)) } .opz.sbagliata { border-color: var(--errore); background: color-mix(in srgb, var(--errore) 14%, var(--bg)) }
+.esito { min-height: 1.5em; margin: .6em 0; font: 500 .96rem/1.45 var(--f-ui) } .esito.bene { color: #4fcaa6 } .esito.male { color: #f0918c }
+.aiuti p { border: 1px solid var(--line); border-radius: 9px; padding: .6em .9em; margin: .5em 0; background: color-mix(in srgb, var(--dato) 8%, transparent) }
+.soluzione { background: color-mix(in srgb, var(--stima) 8%, transparent); border: 1px solid color-mix(in srgb, var(--stima) 34%, transparent); border-radius: 10px; padding: .8em 1em; overflow-x: auto } .soluzione .tag { color: #4fcaa6 } .soluzione p { margin: .4em 0 }
+.piede { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-top: 20px; font: 500 .95rem var(--f-ui); color: var(--muted) }
+.tempo { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: .5em 0; margin: 0; font: 600 1.25rem var(--f-ui); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line) }
+@media (max-width: 700px) { .alto { grid-template-columns: minmax(0, 1fr); gap: 16px } .btn.grande { width: 100%; text-align: center } }
+.invito { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 30px; align-items: center; margin-top: 34px; padding: 20px 24px; background: #12304d; border-radius: 14px }
+#casa .invito h2 { margin: 0 0 .25em } .invito p { margin: 0; max-width: 46em }
+@media (max-width: 900px) { .invito { grid-template-columns: minmax(0, 1fr) } }
