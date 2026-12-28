@@ -154,7 +154,7 @@
         rett(x0, y0, W, H, C.stima, { al: a, pieno: .22, w: 2 });
         formula(String.raw`\bar f\,\bar\lambda=339.19\ \mathrm{m/s}`, [x0 + W / 2, y0 + H / 2], { al: a, size: 25, col: C.ink });
         freccia([x0, y0 - .4], [x0 + W, y0 - .4], C.dato, { al: a, doppia: true, w: 2 }); scritta('502.5 Hz', [x0 + W / 2, y0 - .95], C.dato, { al: a, ui: true, size: 21 });
-        freccia([x0 - .4, y0 + .05], [x0 - .4, y0 + H], C.due, { al: a, doppia: true, w: 2 }); scritta('0.675 m', [1.25, y0 - .45], C.due, { al: a, ui: true, size: 21 });
+        freccia([x0 - .4, y0 + .05], [x0 - .4, y0 + H], C.due, { al: a, doppia: true, w: 2 }); scritta('0.675 m', [1.25, y0 - .95], C.due, { al: a, ui: true, size: 21 });
         if (wv > .02) rett(x0 + W, y0, wv, H, C.dato, { al: P(2), pieno: .6, w: 2 }); if (hh > .02) rett(x0, y0 + H, W, hh, C.due, { al: P(3), pieno: .6, w: 2 });
         testo('2.58', [x0 + W + wv, y0 + 2.2], C.dato, { al: P(2), ui: true, size: 24, dx: 34 }); testo('3.84', [x0 + W / 2, y0 + H + hh], C.due, { al: P(3), ui: true, size: 24, dy: -16 });
         scritta('+ 3.82 Hz', [x0 + W + .4, y0 - .95], C.dato, { al: P(2), ui: true, size: 18 }); scritta('+ 0.00764 m', [x0 + W + 1.05, y0 + H + .65], C.due, { al: P(3), ui: true, size: 18, align: 'left' });

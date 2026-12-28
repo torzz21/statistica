@@ -271,7 +271,7 @@
         testo('retta: v costante', g.p(3.84, 10.62), C.stima, { al: p3, ui: true, size: 19, align: 'right' }); testo('r = 0.79', g.p(3.5, 11.45), C.ink, { al: p3, size: 25, align: 'left' });
         const h = grafico({ x: [0, 4], y: [0, .037], in: [10.4, 2, 5.2, 10] }).assi({ tx: false, ty: false, al: P(1) }); scritta('contributi [mm/s]', [10.4, 12.42], C.ink, { al: P(1), ui: true, size: 18, align: 'left' });
         barra(h, .5, CX, C.dato, 'x', { al: P(1), w: .36, size: 20 }); barra(h, 1.5, CT, C.due, 't', { al: P(1), w: .36, size: 20 }); barra(h, 2.5, SENZA, C.errore, 'senza r', { al: P(2), w: .36, size: 20 }); barra(h, 3.5, CON, C.stima, 'con r', { al: P(4), w: .36, size: 20 });
-        h.oriz(SV / Q10, C.ink, { al: P(2), w: 1.6, dash: [5, 5] }); ['campione', 'derivato'].forEach((w, i) => testo(w, h.p(3.5, SV / Q10), C.ink, { al: P(2) * (1 - P(4)), ui: true, size: 17, dy: -30 + 17 * i }));
+        h.oriz(SV / Q10, C.ink, { al: P(2), w: 1.6, dash: [5, 5] }); ['derivato', 'campione'].forEach((w, i) => testo(w, h.p(3.5, SV / Q10), C.ink, { al: P(2) * (1 - P(4)), ui: true, size: 17, dy: -30 + 17 * i }));
       }
     },
 
@@ -578,7 +578,7 @@
         seg(g.p(1.53, AM), g.p(WM, AM), C.dato, { al: P(1), w: 1.6, dash: [5, 5] }); seg(g.p(WM, 4.6), g.p(WM, AM), C.due, { al: P(1), w: 1.6, dash: [5, 5] }); g.errore(WM, AM, devst(WG) / Math.sqrt(6), devst(AG) / Math.sqrt(6), C.ink, { al: P(1) }); testo('medie', g.p(WM, AM), C.ink, { al: P(1), ui: true, size: 19, align: 'left', dx: 16, dy: 26 });
         const h = grafico({ x: [0, 4], y: [0, .064], in: [9.9, 2, 5.7, 10] }).assi({ tx: false, ty: false, al: P(3) }); scritta('contributi a R   [m]', [9.9, 12.42], C.ink, { al: P(3), ui: true, size: 18, align: 'left' });
         barra(h, .5, GA, C.dato, 'da a', { al: P(3), w: .37, size: 20 }); barra(h, 1.5, GW, C.due, 'da ω', { al: P(3), w: .37, size: 20 }); barra(h, 2.5, ip(GA, GW), C.errore, 'senza r', { al: P(4), w: .37, size: 20 }); barra(h, 3.5, Math.sqrt(GA ** 2 + GW ** 2 - 2 * RG * GA * GW), C.stima, 'con r', { al: P(5), w: .37, size: 20 });
-        const s = devst(AG.map((v, i) => v / WG[i] ** 2)) / Math.sqrt(6); h.oriz(s, C.ink, { al: P(6), w: 1.6, dash: [5, 5] }); ['campione', 'derivato'].forEach((w, i) => testo(w, h.p(3.5, s), C.ink, { al: P(6), ui: true, size: 17, dy: -56 + 17 * i }));
+        const s = devst(AG.map((v, i) => v / WG[i] ** 2)) / Math.sqrt(6); h.oriz(s, C.ink, { al: P(6), w: 1.6, dash: [5, 5] }); ['derivato', 'campione'].forEach((w, i) => testo(w, h.p(3.5, s), C.ink, { al: P(6), ui: true, size: 17, dy: -56 + 17 * i }));
       }
     },
 
