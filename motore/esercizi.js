@@ -3,14 +3,15 @@
 {
   const { caso } = M;
   /* ---------- tipi di esercizio, nell'ordine in cui conviene impararli ---------- */
+  /* esame: dove esce al parziale (pesa di più nell'allenamento); nota: solo un'etichetta */
   const TIPI = [
-    { id: 'basi', nome: 'Scrivere e stimare una misura', testo: 'Cifre significative, media, deviazione standard, incertezza della media.', ep: 'ep01' },
+    { id: 'basi', nome: 'Scrivere e stimare una misura', testo: 'Cifre significative, media, deviazione standard, incertezza della media.', ep: 'ep01', nota: 'serve in tutti gli esercizi' },
     { id: 'istogrammi', nome: 'Istogramma e gaussiana sui dati', testo: 'Moda, mediana, media e s da una tabella, gaussiana sovrapposta, quartili.', ep: 'ep02', esame: 'esercizio 2 del parziale' },
     { id: 'gauss', nome: 'Gaussiana e compatibilità', testo: 'Tavola, intervalli, quantili, λ, p-value e giudizio.', ep: 'ep08', esame: 'esercizio 2 del parziale' },
     { id: 'prob', nome: 'Probabilità', testo: 'Eventi in cascata, condizionate, Bayes, dadi ed estrazioni.', ep: 'ep03', esame: 'esercizio 3 del parziale' },
-    { id: 'discrete', nome: 'Speranza e varianza', testo: 'Distribuzioni discrete, proprietà di speranza e varianza, somme e medie.', ep: 'ep04' },
+    { id: 'discrete', nome: 'Speranza e varianza', testo: 'Distribuzioni discrete, proprietà di speranza e varianza, somme e medie.', ep: 'ep04', nota: 'base per gli altri esercizi' },
     { id: 'cov', nome: 'Covarianza e correlazione', testo: 'cov e r dai dati, varianza di somme e differenze.', ep: 'ep05', esame: 'dentro l’esercizio 1' },
-    { id: 'pdf', nome: 'Densità continue', testo: 'Costante, probabilità, media, varianza, mediana, uniforme e triangolare.', ep: 'ep07' },
+    { id: 'pdf', nome: 'Densità continue', testo: 'Costante, probabilità, media, varianza, mediana, uniforme e triangolare.', ep: 'ep07', esame: 'uscito nel parziale 2022' },
     { id: 'prop', nome: 'Propagazione delle incertezze', testo: 'Derivate, incertezze relative, correlazione, termine che domina.', ep: 'ep09', esame: 'esercizio 1 di ogni parziale' },
     { id: 'concetti', nome: 'Domande di concetto', testo: 'Le frasi che si sbagliano: s o s della media, p-value, errori sistematici.', ep: 'ep06', esame: 'domande facoltative' },
     { id: 'esame', nome: 'Esercizi interi da parziale', testo: 'Più domande a catena, come nelle prove passate.', ep: 'ep10', esame: 'come all’esame' }
@@ -168,13 +169,13 @@
     e.innerHTML = testata('Esercitazioni') + `<div class="alto"><div><p>${n} esercizi diversi, con numeri nuovi ogni volta. Risolvi su carta, scrivi il risultato e guarda che cosa non va. Quelli che sbagli tornano dopo poco, quelli che sai si fanno più rari.</p>
       <div class="bottoni"><a class="btn primary grande" href="#esercizi-allenati">Allenati</a><a class="btn" href="#simulazione">${D.corso ? 'Riprendi la simulazione' : 'Simula il parziale'}</a></div></div>
       <div class="tot"><strong>${Math.round(p * 100)}%</strong><span>preparazione al parziale</span>${barra(p)}<span class="small">${D.n} esercizi fatti</span></div></div>
-      <h2>Per argomento</h2><ol class="episodi">${tot.map(t => { const q = padr(t.id), L = LISTA.filter(x => x.tipo === t.id); return `<li><a href="#esercizi-${t.id}"><span class="num">${L.length}</span><div><h3>${t.nome}</h3><p>${t.testo}</p></div><div class="lato">${t.esame ? t.esame + '<br>' : ''}<span class="${q >= .95 ? 'fatto' : ''}">${giudizio(q)}</span>${barra(q)}</div></a></li>`; }).join('')}</ol>
+      <h2>Per argomento</h2><ol class="episodi">${tot.map(t => { const q = padr(t.id), L = LISTA.filter(x => x.tipo === t.id); return `<li><a href="#esercizi-${t.id}"><span class="num">${L.length}</span><div><h3>${t.nome}</h3><p>${t.testo}</p></div><div class="lato">${t.esame || t.nota ? (t.esame || t.nota) + '<br>' : ''}<span class="${q >= .95 ? 'fatto' : ''}">${giudizio(q)}</span>${barra(q)}</div></a></li>`; }).join('')}</ol>
       ${D.sim.length ? '<h2>Le tue simulazioni</h2><p>' + D.sim.slice(-6).map(s => `${s.data}: <b>${s.voto}/30</b>`).join(' · ') + '</p>' : ''}
       <p class="small">I progressi restano in questo browser. “Pronto” vuol dire: ogni esercizio di quel tipo risolto da solo almeno tre volte, distanziate.</p>`;
   }
   function tipo(id) {
     const t = TIPI.find(x => x.id === id), L = LISTA.filter(x => x.tipo === id).sort((a, b) => a.livello - b.livello);
-    R().innerHTML = testata(t.nome, ' · <a href="#esercizi">Esercitazioni</a>') + `<p>${t.testo}${t.esame ? ' <b>' + t.esame[0].toUpperCase() + t.esame.slice(1) + '.</b>' : ''}</p>
+    R().innerHTML = testata(t.nome, ' · <a href="#esercizi">Esercitazioni</a>') + `<p>${t.testo}${(n => n ? ' <b>' + n[0].toUpperCase() + n.slice(1) + '.</b>' : '')(t.esame || t.nota)}</p>
       <div class="bottoni"><a class="btn primary grande" href="#esercizi-allenati-${id}">Allenati su questo</a><a class="btn" href="#${t.ep}">Ripassa la lezione</a></div>
       <ol class="episodi corti">${L.map(e => { const s = D.es[e.id], g = Math.min(3, (s || {}).g || 0); return `<li><a href="#esercizi-uno-${e.id}"><span class="num gradi" aria-label="${g} su 3">${[0, 1, 2].map(i => `<i class="${i < g ? 'si' : ''}"></i>`).join('')}</span><div><h3>${e.titolo}</h3></div><div class="lato">${LIV[e.livello]}${s ? ' · fatto ' + s.fatti + (s.fatti === 1 ? ' volta' : ' volte') : ''}</div></a></li>`; }).join('')}</ol>`;
     comp(R());
