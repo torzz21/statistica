@@ -21,7 +21,7 @@
   const meno = s => String(s).replace('-', '−');
   /* n cifre significative; con esponente in LaTeX se serve */
   function cs(x, n = 3) {
-    if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x)) + 1e-12);
+    if (x === 0) return '0'; x *= 1 + 1e-12; const e = Math.floor(Math.log10(Math.abs(x)) + 1e-12);
     if (e < -3 || e > 5) { const m = (x / 10 ** e).toFixed(n - 1); return Math.abs(+m) >= 10 ? (x / 10 ** (e + 1)).toFixed(n - 1) + '\\cdot10^{' + (e + 1) + '}' : m + '\\cdot10^{' + e + '}'; }
     return x.toFixed(Math.max(0, n - 1 - e));
   }
@@ -30,7 +30,7 @@
     const e = Math.floor(Math.log10(i) + 1e-12); let k = cifre || (Math.floor(i / 10 ** e + 1e-9) === 1 ? 2 : 1), d = k - 1 - e, a = Math.round(i * 10 ** d) / 10 ** d;
     if (!cifre && k === 2 && a >= 2 * 10 ** e * (1 - 1e-9)) { k = 1; d = -e; a = 2 * 10 ** e; }
     if (!cifre && k === 1 && Math.floor(Math.log10(a) + 1e-12) > e) { d = -e - 1; a = 10 ** (e + 1); }
-    const f = x => d >= 0 ? x.toFixed(d) : String(Math.round(x * 10 ** d) / 10 ** d); return { v: f(v), i: f(a), dec: Math.max(0, d), d };
+    const f = x => (x *= 1 + 1e-12, d >= 0 ? x.toFixed(d) : String(Math.round(x * 10 ** d) / 10 ** d)); return { v: f(v), i: f(a), dec: Math.max(0, d), d };
   }
   const potenza = (e, u) => (e ? '\\cdot10^{' + e + '}' : '') + (u ? '\\unit{' + u + '}' : '');
   const ris = (v, i, u, cifre) => { /* valori molto grandi o piccoli: (2.0 ± 0.5)·10^11 */
@@ -44,7 +44,14 @@
     return r;
   }
   const tabella = (righe, testa = true) => '<div class="scorri"><table class="dati">' + righe.map((R, i) => '<tr>' + R.map((c, j) => (testa && i === 0) || j === 0 ? `<th>${meno(c)}</th>` : `<td>${meno(c)}</td>`).join('') + '</tr>').join('') + '</table></div>';
-  window.E = { ...M, cs, risultato, ris, potenza, tabella, meno };
+  /* domande ricorrenti: media, s, e propagazione con contributi [nome LaTeX, derivata, incertezza] */
+  const qMedia = (x, n, u, ut, d) => { const m = M.media(x); return { tipo: 'num', chiedi: `Media di \\(${n}\\).`, nome: `\\bar{${n}}`, unita: u, valore: m, tol: 0, ass: .06 * M.devst(x), soluzione: `<p>\\(\\bar{${n}}=\\frac{1}{${x.length}}\\sum ${n}_i=${m.toFixed(d + 1)}\\unit{${ut}}\\)</p>` }; };
+  const qDev = (x, n, u, ut) => { const N = x.length, s = M.devst(x); return { tipo: 'num', chiedi: `Deviazione standard campionaria di \\(${n}\\) (singola misura).`, nome: `s_{${n}}`, unita: u, valore: s, tol: .03, errori: [{ v: s / Math.sqrt(N), msg: 'Questa è l’incertezza della media.' }, { v: s * Math.sqrt((N - 1) / N), msg: 'Hai diviso per \\(N\\): va \\(N-1\\).' }, { v: s * s, msg: 'Manca la radice: questa è la varianza.' }], aiuti: ['\\(s=\\sqrt{\\frac{\\sum(x_i-\\bar x)^2}{N-1}}\\)'], soluzione: `<p>\\(s_{${n}}=\\sqrt{\\frac{${cs(s * s * (N - 1))}}{${N - 1}}}=${cs(s)}\\unit{${ut}}\\)</p>` }; };
+  const quadra = c => Math.sqrt(c.reduce((a, [, d, s]) => a + (d * s) ** 2, 0));
+  const passi = (c, z, ut) => `<p>Contributi (derivata per incertezza):</p>${tabella([['', 'derivata', 'incertezza', 'contributo'], ...c.map(([n, d, s]) => [`\\(${n}\\)`, `\\(${cs(d)}\\)`, `\\(${cs(s)}\\)`, `\\(${cs(Math.abs(d * s))}\\)`])])}<p>\\[s_{${z}}=\\sqrt{${c.map(([, d, s]) => `(${cs(Math.abs(d * s))})^2`).join('+')}}=${cs(quadra(c))}\\unit{${ut}}\\]</p>`;
+  const qDomina = (r, c) => { const v = c.map(([, d, s]) => Math.abs(d * s)), k = v.indexOf(Math.max(...v)); return { tipo: 'scelta', chiedi: 'Quale misura domina l’incertezza?', opzioni: r.mescola(c.map(([n], i) => ({ t: `\\(${n}\\)`, ok: i === k, msg: i === k ? '' : 'Confronta i contributi \\(|\\partial f/\\partial x_i|\\,s_i\\), non le sole incertezze.' }))), soluzione: `<p>Il contributo più grande è quello di \\(${c[k][0]}\\): ${c.map(([n], i) => `\\(${n}\\to${cs(v[i])}\\)`).join(', ')}.</p>` }; };
+  const netto = c => { const v = c.map(([, d, s]) => Math.abs(d * s)).sort((a, b) => b - a); return v[0] / v[1] > 1.25; };
+  window.E = { ...M, cs, risultato, ris, potenza, tabella, meno, qMedia, qDev, quadra, passi, qDomina, netto };
 
   const LISTA = []; window.ESERCIZI = (tipo, elenco) => elenco.forEach(e => LISTA.push({ ...e, tipo }));
   const crea = (es, seme) => { const g = es.genera(casoEs(seme)); g.es = es; g.seme = seme; return g; };
@@ -67,7 +74,7 @@
     if (q.unita && q.scelteUnita && !r.u) return { vuoto: true, msg: 'Scegli anche l’unità di misura.' };
     if (q.tipo === 'ris') {
       const b = leggi(r.i || ''); if (!b) return { vuoto: true, msg: 'Scrivi anche l’incertezza.' };
-      const passo = 10 ** -(val.dec - val.exp), una = +risultato(q.valore, q.inc, 1).i;
+      zeri = x => x.dec ? 0 : /0*$/.exec(x.m || '')[0].length, passo = 10 ** (Math.min(zeri(val), zeri(b)) - (val.dec - val.exp)), una = +risultato(q.valore, q.inc, 1).i;
       if (Math.abs(b.v - q.inc) > .13 * q.inc && Math.abs(b.v - una) > 1e-6 * una) { const e = (q.erroriInc || []).find(e => Math.abs(b.v - e.v) <= .1 * Math.abs(e.v)); return { ok: false, msg: e ? e.msg : Math.abs(val.v - q.valore) < 1.1 * q.inc ? 'Il valore va bene, ma l’incertezza no.' : 'Né il valore né l’incertezza tornano.' }; }
       if (Math.abs(val.v - q.valore) > Math.max(Math.min(.6 * passo, .6 * q.inc), .35 * q.inc)) { const e = (q.errori || []).find(e => Math.abs(val.v - e.v) <= .005 * Math.abs(e.v)); return { ok: false, msg: e ? e.msg : 'L’incertezza va bene, ma il valore no.' }; }
       const sig = b.m.replace(/^[+-]?0*\.?0*/, '').replace('.', '').length, da2 = Math.floor(b.v / 10 ** Math.floor(Math.log10(b.v) + 1e-9) + 1e-9) === 1;
@@ -111,7 +118,9 @@
 
   /* ---------- pagina ---------- */
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
-  const comp = async e => { if (window.MathJax && MathJax.typesetPromise) try { await MathJax.typesetPromise([e]); } catch (x) { console.error(x); } };
+  /* sul telefono le formule lunghe si rimpiccioliscono (fino al 68%); oltre, si scorrono */
+  const adatta = e => e.querySelectorAll('mjx-container[display="true"]').forEach(m => { m.style.fontSize = ''; const l = m.clientWidth, w = m.scrollWidth; if (l && w > l + 1) m.style.fontSize = Math.max(68, Math.floor(97 * l / w)) + '%'; });
+  const comp = async e => { unisci(e); if (window.MathJax && MathJax.typesetPromise) try { await MathJax.typesetPromise([e]); } catch (x) { console.error(x); } adatta(e); };
   const barra = p => `<div class="barra"><i style="width:${Math.round(p * 100)}%"></i></div>`;
   let orologio = null;
 
@@ -127,7 +136,7 @@
       if (q.tipo === 'ris') { f.appendChild(el('span', '', '±')); f.appendChild(campo('i', 'incertezza', '6em')); }
       if (q.scelteUnita) { const s = el('select'); s.setAttribute('aria-label', 'unità'); s.innerHTML = '<option value="">unità…</option>' + q.scelteUnita.map(u => `<option>${u}</option>`).join(''); s.onchange = () => r.u = s.value; f.appendChild(s); } else if (q.unita) f.appendChild(el('span', '', q.unita));
     }
-    const chiudi = voto => { chiusa = true; f.querySelectorAll('input,select,button').forEach(x => x.disabled = true); sol.hidden = false; bot.remove(); if (q.tipo === 'scelta') f.querySelectorAll('.opz').forEach((x, i) => q.opzioni[i].ok && x.classList.add('giusta')); esito(voto); };
+    const chiudi = voto => { chiusa = true; f.querySelectorAll('input,select,button').forEach(x => x.disabled = true); sol.hidden = false; adatta(sol); bot.remove(); if (q.tipo === 'scelta') f.querySelectorAll('.opz').forEach((x, i) => q.opzioni[i].ok && x.classList.add('giusta')); esito(voto); };
     function verifica() {
       if (chiusa) return; const g = giudica(q, r); if (g.vuoto) { msg.className = 'esito'; msg.textContent = g.msg; return; }
       prove++; msg.className = 'esito ' + (g.ok ? 'bene' : 'male'); msg.innerHTML = g.ok ? 'Giusto.' + (g.msg ? ' ' + g.msg : '') : g.msg || 'Non è questa.'; if (/\\\(/.test(msg.innerHTML)) comp(msg);
@@ -142,6 +151,8 @@
       const s = el('button', 'btn', 'Mostra la soluzione'); s.type = 'button'; s.onclick = () => { msg.className = 'esito'; msg.textContent = 'Rifallo da capo su carta fra qualche esercizio.'; chiudi(0); }; bot.appendChild(s);
     }
     sol.innerHTML = '<span class="tag">Soluzione</span>' + q.soluzione; b.append(f, aiu, bot, msg, sol);
+    b.stato = () => ({ ...r }); /* per salvare e riprendere una simulazione */
+    b.riprendi = x => { Object.assign(r, x); f.querySelectorAll('input').forEach((c, k) => c.value = r[k ? 'i' : 'v']); const u = f.querySelector('select'); if (u) u.value = r.u; if (q.tipo === 'scelta') f.querySelectorAll('.opz').forEach((c, j) => c.classList.toggle('scelta', j === r.i)); };
     b.consegna = () => { const g = giudica(q, r); msg.className = 'esito ' + (g.ok ? 'bene' : 'male'); msg.innerHTML = g.ok ? 'Giusto.' : g.vuoto ? 'Non hai risposto.' : g.msg; const v = g.ok ? 1 : g.forma ? .5 : 0; chiudi(v); return v; };
     return b;
   }
@@ -155,7 +166,7 @@
   function indice() {
     const e = R(), n = LISTA.length, tot = TIPI.filter(t => LISTA.some(x => x.tipo === t.id)); const p = tot.reduce((s, t) => s + padr(t.id), 0) / (tot.length || 1);
     e.innerHTML = testata('Esercitazioni') + `<div class="alto"><div><p>${n} esercizi diversi, con numeri nuovi ogni volta. Risolvi su carta, scrivi il risultato e guarda che cosa non va. Quelli che sbagli tornano dopo poco, quelli che sai si fanno più rari.</p>
-      <div class="bottoni"><a class="btn primary grande" href="#esercizi-allenati">Allenati</a><a class="btn" href="#simulazione">Simula il parziale</a></div></div>
+      <div class="bottoni"><a class="btn primary grande" href="#esercizi-allenati">Allenati</a><a class="btn" href="#simulazione">${D.corso ? 'Riprendi la simulazione' : 'Simula il parziale'}</a></div></div>
       <div class="tot"><strong>${Math.round(p * 100)}%</strong><span>preparazione al parziale</span>${barra(p)}<span class="small">${D.n} esercizi fatti</span></div></div>
       <h2>Per argomento</h2><ol class="episodi">${tot.map(t => { const q = padr(t.id), L = LISTA.filter(x => x.tipo === t.id); return `<li><a href="#esercizi-${t.id}"><span class="num">${L.length}</span><div><h3>${t.nome}</h3><p>${t.testo}</p></div><div class="lato">${t.esame ? t.esame + '<br>' : ''}<span class="${q >= .95 ? 'fatto' : ''}">${giudizio(q)}</span>${barra(q)}</div></a></li>`; }).join('')}</ol>
       ${D.sim.length ? '<h2>Le tue simulazioni</h2><p>' + D.sim.slice(-6).map(s => `${s.data}: <b>${s.voto}/30</b>`).join(' · ') + '</p>' : ''}
@@ -176,29 +187,38 @@
     const ep = es.lezione || t.ep; piede.append(avanti, el('span', ''), el('a', '', 'Rivedi la lezione')); piede.lastChild.href = '#' + ep; e.append(c, piede); comp(e); window.scrollTo(0, 0);
     if (matchMedia('(pointer:fine)').matches) { const i = c.querySelector('input'); if (i) i.focus({ preventScroll: true }); }
   }
+  /* la simulazione in corso è salvata a ogni risposta: se il telefono chiude la pagina, si riprende */
   function simula() {
-    const e = R(), r = casoEs(Math.floor(Math.random() * 2e9)), pesca = p => { const L = LISTA.filter(p); return L.length ? r.scegli(L) : null; };
-    e.innerHTML = testata('Simulazione del parziale', ' · <a href="#esercizi">Esercitazioni</a>') + `<p>Come la prova vera: propagazione, istogramma, probabilità e una domanda in più, in <b>2 ore e 15 minuti</b>. Carta, calcolatrice, tavola della normale. Niente aiuti: correggi tutto alla consegna.</p><div class="bottoni"><button class="btn primary grande" id="via" type="button">Comincia</button></div>`;
-    document.getElementById('via').onclick = () => {
-      const S = [pesca(x => x.sim === 1), pesca(x => x.sim === 2), pesca(x => x.sim === 3), pesca(x => x.sim === 4)].filter(Boolean), fine = Date.now() + 135 * 6e4;
-      e.innerHTML = testata('Simulazione del parziale', '') + '<p class="tempo" id="tempo" role="timer"></p>'; const B = S.map((es, i) => { const h = el('h2', '', `Esercizio ${i + 1}${es.sim === 4 ? ' (facoltativo)' : ''}`), c = scheda(crea(es, 1 + Math.floor(r() * 2e9)), null, true); e.append(h, c); return { es, c }; });
-      const b = el('button', 'btn primary grande', 'Consegna'); b.type = 'button'; const out = el('div', 'box ricorda'); out.hidden = true; e.append(b, out); comp(e); window.scrollTo(0, 0);
-      const consegna = () => {
-        if (b.disabled) return; b.disabled = true; clearInterval(orologio); window.onbeforeunload = null; const pesi = { 1: 13, 2: 11, 3: 6, 4: 3 }; let tot = 0; const righe = [];
-        B.forEach(({ es, c }) => { const v = [...c.querySelectorAll('.quesito')].map(q => q.consegna()), m = v.reduce((x, y) => x + y, 0) / v.length; tot += m * pesi[es.sim]; registra(es.id, m >= .99 ? 1 : m >= .6 ? .5 : 0); righe.push(`<li>${es.titolo}: ${v.filter(x => x === 1).length} su ${v.length}</li>`); });
-        const voto = Math.min(30, Math.round(tot)); D.sim.push({ data: new Date().toLocaleDateString('it-IT'), voto }); salva();
-        out.hidden = false; out.innerHTML = `<span class="tag">Risultato: ${voto}/30</span><ul>${righe.join('')}</ul><p>È una stima sui soli risultati numerici: all’esame contano anche formule e passaggi. Ogni soluzione è sotto la sua domanda.</p><p><a href="#esercizi">Torna alle esercitazioni</a></p>`; document.getElementById('tempo').textContent = 'Consegnato'; out.scrollIntoView({ block: 'center' });
-      };
-      b.onclick = () => { const v = [...e.querySelectorAll('.risposta input')].filter(i => !i.value.trim()).length; if (v && b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = `Mancano ${v} risposte: consegna lo stesso`; return; } consegna(); };
-      clearInterval(orologio); orologio = setInterval(() => { const s = Math.max(0, Math.round((fine - Date.now()) / 1000)), t = document.getElementById('tempo'); if (!t) return clearInterval(orologio); t.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; if (!s) consegna(); }, 500); window.onbeforeunload = () => true;
+    const e = R(), r = casoEs(Math.floor(Math.random() * 2e9)), pesca = n => { const L = LISTA.filter(x => x.sim === n); return L.length ? [r.scegli(L).id, 1 + Math.floor(r() * 2e9)] : null; };
+    if (D.corso && !D.corso.es.every(x => LISTA.some(y => y.id === x[0]))) delete D.corso;
+    const c = D.corso, min = c && Math.ceil((c.fine - Date.now()) / 6e4);
+    e.innerHTML = testata('Simulazione del parziale', ' · <a href="#esercizi">Esercitazioni</a>') + (c ? `<p>Hai una simulazione in corso: ${min > 0 ? (min === 1 ? 'manca <b>un minuto</b>' : `mancano <b>${min} minuti</b>`) : 'il tempo è <b>finito</b>'}. Le risposte che avevi scritto ci sono ancora.</p>`
+      : '<p>Come la prova vera: propagazione, istogramma, probabilità e una domanda in più, in <b>2 ore e 15 minuti</b>. Carta, calcolatrice, tavola della normale. Niente aiuti: correggi tutto alla consegna.</p><p class="small">Se chiudi la pagina le risposte restano salvate, ma il tempo continua a scorrere.</p>')
+      + `<div class="bottoni">${c ? `<button class="btn primary grande" id="via" type="button">${min > 0 ? 'Riprendi' : 'Vedi la correzione'}</button><button class="btn" id="nuova" type="button">Buttala e ricomincia</button>` : '<button class="btn primary grande" id="via" type="button">Comincia</button>'}</div>`;
+    if (c) document.getElementById('nuova').onclick = () => { delete D.corso; salva(); simula(); };
+    document.getElementById('via').onclick = () => { if (!D.corso) { D.corso = { fine: Date.now() + 135 * 6e4, es: [1, 2, 3, 4].map(pesca).filter(Boolean), r: [] }; salva(); } prova(e, D.corso); };
+  }
+  function prova(e, S) {
+    e.innerHTML = testata('Simulazione del parziale', '') + '<p class="tempo" id="tempo" role="timer"></p>';
+    const B = S.es.map(([id, seme], i) => { const es = LISTA.find(x => x.id === id), h = el('h2', '', `Esercizio ${i + 1}${es.sim === 4 ? ' (facoltativo)' : ''}`), c = scheda(crea(es, seme), null, true), q = [...c.querySelectorAll('.quesito')]; q.forEach((x, k) => { const y = (S.r[i] || [])[k]; if (y) x.riprendi(y); }); e.append(h, c); return { es, c, q }; });
+    const b = el('button', 'btn primary grande', 'Consegna'); b.type = 'button'; const out = el('div', 'box ricorda'); out.hidden = true; e.append(b, out); comp(e); window.scrollTo(0, 0);
+    const ricorda = () => { if (!b.disabled) { S.r = B.map(x => x.q.map(y => y.stato())); salva(); } }; B.forEach(({ c }) => ['input', 'change', 'click'].forEach(t => c.addEventListener(t, ricorda)));
+    const consegna = () => {
+      if (b.disabled) return; b.disabled = true; clearInterval(orologio); delete D.corso; const pesi = { 1: 13, 2: 11, 3: 6, 4: 3 }; let tot = 0; const righe = [];
+      B.forEach(({ es, q }) => { const v = q.map(x => x.consegna()), m = v.reduce((x, y) => x + y, 0) / v.length; tot += m * pesi[es.sim]; registra(es.id, m >= .99 ? 1 : m >= .6 ? .5 : 0); righe.push(`<li>${es.titolo}: ${v.filter(x => x === 1).length} su ${v.length}</li>`); });
+      const voto = Math.min(30, Math.round(tot)); D.sim.push({ data: new Date().toLocaleDateString('it-IT'), voto }); salva(); b.textContent = 'Consegnato';
+      out.hidden = false; out.innerHTML = `<span class="tag">Risultato: ${voto}/30</span><ul>${righe.join('')}</ul><p>È una stima sui soli risultati numerici: all’esame contano anche formule e passaggi. Ogni soluzione è sotto la sua domanda.</p><p><a href="#esercizi">Torna alle esercitazioni</a></p>`; document.getElementById('tempo').textContent = 'Consegnato'; comp(e); out.scrollIntoView({ block: 'center' });
     };
+    b.onclick = () => { const v = B.flatMap(x => x.q).filter(x => { const y = x.stato(); return y.i == null || !(x.querySelector('input') ? y.v.trim() : true); }).length; if (v && b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = v === 1 ? 'Manca una risposta: consegna lo stesso' : `Mancano ${v} risposte: consegna lo stesso`; return; } consegna(); };
+    const tic = () => { const s = Math.max(0, Math.round((S.fine - Date.now()) / 1000)), t = document.getElementById('tempo'); if (!t) return clearInterval(orologio); t.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; if (!s) consegna(); };
+    clearInterval(orologio); orologio = setInterval(tic, 500); tic();
   }
 
   /* i file degli esercizi si caricano la prima volta che si apre la sezione */
   let pronti; const carica = () => pronti || (pronti = Promise.all(TIPI.map(t => new Promise(si => { const s = document.createElement('script'); s.src = 'esercizi/' + t.id + '.js'; s.onload = s.onerror = si; document.body.appendChild(s); }))));
   window.PROVA_ES.carica = carica;
   window.apriEsercizi = async h => {
-    clearInterval(orologio); window.onbeforeunload = null; document.title = 'Esercitazioni di Statistica'; await carica(); let m;
+    clearInterval(orologio); document.title = 'Esercitazioni di Statistica'; await carica(); let m;
     if (h === '#simulazione') return simula(); if (h === '#esercizi-allenati') return allena(() => prossimo());
     if ((m = /^#esercizi-allenati-(\w+)$/.exec(h))) return allena(() => prossimo(m[1]));
     if ((m = /^#esercizi-uno-([\w-]+)$/.exec(h))) { const e = LISTA.find(x => x.id === m[1]); if (e) return allena(() => e); }

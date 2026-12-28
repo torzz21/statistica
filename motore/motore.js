@@ -366,6 +366,15 @@
   window.LEZIONE = def => { registrati[def.id] = def; };
   const pronti = {};
   function carica(id) { return pronti[id] || (pronti[id] = new Promise((si, no) => { if (registrati[id]) return si(); const e = document.createElement('script'); e.src = 'episodi/' + id + '.js'; e.onload = () => registrati[id] ? si() : no(new Error('episodio vuoto')); e.onerror = () => { delete pronti[id]; no(new Error('non trovato')); }; document.body.appendChild(e); })); }
+  /* la punteggiatura dopo una formula non deve andare a capo da sola */
+  window.unisci = r => {
+    const w = document.createTreeWalker(r, 4), L = []; while (w.nextNode()) if (/\\\)[.,;:!?)”]/.test(w.currentNode.data)) L.push(w.currentNode);
+    L.forEach(n => {
+      const f = document.createDocumentFragment(), t = n.data; let i = 0;
+      t.replace(/\\\((?:(?!\\\))[^])*\\\)[.,;:!?)”]+/g, (m, k) => { const s = document.createElement('span'); s.className = 'uni'; s.textContent = m; f.append(t.slice(i, k), s); i = k + m.length; });
+      f.append(t.slice(i)); n.replaceWith(f);
+    });
+  };
   let matePronta; const mate = new Promise(r => matePronta = r); window.onMathReady = () => matePronta(); setTimeout(() => matePronta(), 6000); if (window.MathJax && MathJax.typesetPromise) matePronta();
   async function apri(id, slide, passoN) {
     await carica(id); LEZ = registrati[id]; slides = LEZ.slides; const info = ELENCO.find(e => e.id === id) || { titolo: id, cap: '' };
@@ -376,7 +385,7 @@
       const o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + sl.titolo; $('menu').appendChild(o); return e;
     });
     misura(); entra(clamp((slide || 1) - 1, 0, slides.length - 1), false, passoN); await mate;
-    if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetClear && MathJax.typesetClear(); await MathJax.typesetPromise([pan]).catch(e => problemi.push('MathJax: ' + e.message)); }
+    if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetClear && MathJax.typesetClear(); unisci(pan); await MathJax.typesetPromise([pan]).catch(e => problemi.push('MathJax: ' + e.message)); }
     uscite(); sporco = true;
   }
   function casa() { $('app').hidden = true; $('ese').hidden = true; $('casa').hidden = false; document.title = 'Lezioni animate di Statistica'; if (window.disegnaIndice) window.disegnaIndice(leggi()); }

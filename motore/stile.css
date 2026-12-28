@@ -154,3 +154,4 @@ table.dati th { color: var(--muted); font-weight: 600; background: var(--panel) 
 .invito { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 30px; align-items: center; margin-top: 34px; padding: 20px 24px; background: #12304d; border-radius: 14px }
 #casa .invito h2 { margin: 0 0 .25em } .invito p { margin: 0; max-width: 46em }
 @media (max-width: 900px) { .invito { grid-template-columns: minmax(0, 1fr) } }
+.uni { white-space: nowrap }
