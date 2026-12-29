@@ -40,6 +40,9 @@ dalla misura alla propagazione delle incertezze.
 - **Allenati** ripropone presto gli esercizi sbagliati e più di rado quelli che sai già fare.
 - **Simula il parziale** dà quattro esercizi in 2 ore e 15 minuti. Se la pagina si chiude, si riprende da dove eri.
 - I progressi restano nel browser del dispositivo: non vengono inviati da nessuna parte.
+- Il sito conta le visite in forma anonima con [GoatCounter](https://www.goatcounter.com): sezione aperta, tipo di browser e
+  sistema, lingua, larghezza dello schermo, zona e sito di provenienza. Niente cookie, nomi, risposte o punteggi.
+  Per non essere contati: aprire una volta https://torzz21.github.io/statistica/#non-contarmi (`#contami` per tornare indietro).
 
 **Sul telefono:** apri il sito e scegli *Aggiungi alla schermata Home* (dal menu Condividi su iPhone,
 dal menu ⋮ di Chrome su Android). Dopo la prima apertura funziona anche senza rete.
@@ -55,6 +58,7 @@ Pagine statiche in HTML, CSS e JavaScript, senza niente da compilare. Le formule
 | `motore/` | presentazioni, esercizi, stile e icone |
 | `episodi/` | una lezione per file |
 | `esercizi/` | un gruppo di esercizi per file |
+| `motore/visite.js` | conteggio anonimo delle visite |
 | `sw.js` | copia salvata per l'uso senza rete |
 
 Ogni modifica al ramo `main` aggiorna il sito da sola, di solito in un paio di minuti.

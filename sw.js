@@ -1,7 +1,7 @@
 /* Uso senza rete: prima la rete (così gli aggiornamenti arrivano subito), poi la copia salvata.
    Le librerie esterne hanno versione fissa: prima la copia salvata. */
-const COPIA = 'statistica-v2';
-const FILE = ['./', 'index.html', 'manifest.webmanifest', 'motore/stile.css', 'motore/elenco.js', 'motore/motore.js', 'motore/indice.js', 'motore/icona-192.png', 'motore/esercizi.js',
+const COPIA = 'statistica-v3';
+const FILE = ['./', 'index.html', 'manifest.webmanifest', 'motore/stile.css', 'motore/elenco.js', 'motore/motore.js', 'motore/indice.js', 'motore/icona-192.png', 'motore/esercizi.js', 'motore/visite.js',
   ...['basi', 'istogrammi', 'gauss', 'prob', 'discrete', 'cov', 'pdf', 'prop', 'concetti', 'esame'].map(n => 'esercizi/' + n + '.js'),
   ...['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map(n => 'episodi/ep' + n + '.js')];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(COPIA).then(c => Promise.allSettled(FILE.map(f => c.add(f))))); });
